@@ -79,6 +79,12 @@ export function AuthModal({ onClose }: AuthModalProps) {
 
   async function handleSignUp(e: React.FormEvent) {
     e.preventDefault();
+    const trimmedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setStatus("error");
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
     if (password !== confirmPassword) {
       setStatus("error");
       setErrorMsg("Passwords do not match.");
@@ -89,7 +95,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
 
     const supabase = createClient();
     const { error } = await supabase.auth.signUp({
-      email: email.trim(),
+      email: trimmedEmail,
       password,
       options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     });
@@ -283,8 +289,9 @@ export function AuthModal({ onClose }: AuthModalProps) {
                   </label>
                   <input
                     id="su-email"
-                    type="email"
-                    required
+                    type="text"
+                    inputMode="email"
+                    autoComplete="email"
                     autoFocus
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
